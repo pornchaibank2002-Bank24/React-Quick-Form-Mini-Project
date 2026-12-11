@@ -14,6 +14,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [comment, setComment] = useState("");
   const [selectedOption, setSelectedOption] = useState("");
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(null);
@@ -37,25 +38,25 @@ function App() {
     const nextErrors = {};
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
+    const trimmedComment = comment.trim();
 
     if (!trimmedName) {
-      nextErrors.name = "กรุณากรอกชื่อ";
+      nextErrors.name = "โปรดใส่ชื่อของคุณ";
     }
 
     if (!trimmedEmail) {
-      nextErrors.email = "กรุณากรอกอีเมล";
+      nextErrors.email = "โปรดใส่อีเมลของคุณ";
     } else if (!emailPattern.test(trimmedEmail)) {
       nextErrors.email = "รูปแบบอีเมลไม่ถูกต้อง";
     }
 
     if (!selectedOption) {
-      nextErrors.movie = "กรุณาเลือกภาพยนตร์ที่ชอบ";
+      nextErrors.movie = "กรุณาเลือกหนังที่คุณชอบ";
     }
 
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      setSubmitted(null);
       return;
     }
 
@@ -65,7 +66,17 @@ function App() {
       name: trimmedName,
       email: trimmedEmail,
       movie,
+      comment: trimmedComment,
     });
+  };
+
+  const handleReset = () => {
+    setName("");
+    setEmail("");
+    setComment("");
+    setSelectedOption("");
+    setErrors({});
+    setSubmitted(null);
   };
 
   const inputClass = (hasError) =>
@@ -86,146 +97,190 @@ function App() {
             สำรวจความชอบภาพยนตร์
           </h1>
           <p className="mt-2 text-stone-600">
-            กรอกชื่อและอีเมล แล้วเลือกภาพยนตร์ที่ชอบได้หนึ่งเรื่อง
+            กรอกชื่อและอีเมล เลือกภาพยนตร์ที่ชอบ แล้วเขียนความคิดเห็นได้ถ้าต้องการ
           </p>
         </header>
 
-        <form
-          noValidate
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8"
-        >
-          <div className="flex flex-col gap-5">
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">
-                ชื่อ <span className="text-rose-600">*</span>
-              </span>
-              <input
-                type="text"
-                name="name"
-                value={name}
-                autoComplete="name"
-                placeholder="เช่น พรชัย"
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? "name-error" : undefined}
-                className={inputClass(errors.name)}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  clearError("name");
-                }}
-              />
-              {errors.name && (
-                <p id="name-error" className="mt-1.5 text-sm text-rose-600">
-                  {errors.name}
-                </p>
-              )}
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">
-                อีเมล <span className="text-rose-600">*</span>
-              </span>
-              <input
-                type="email"
-                name="email"
-                value={email}
-                autoComplete="email"
-                placeholder="name@email.com"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "email-error" : undefined}
-                className={inputClass(errors.email)}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  clearError("email");
-                }}
-              />
-              {errors.email && (
-                <p id="email-error" className="mt-1.5 text-sm text-rose-600">
-                  {errors.email}
-                </p>
-              )}
-            </label>
-
-            <fieldset aria-describedby={errors.movie ? "movie-error" : undefined}>
-              <legend className="mb-2 text-sm font-medium">
-                ภาพยนตร์ที่ชอบ <span className="text-rose-600">*</span>
-              </legend>
-              <div
-                className={`rounded-xl bg-[#fde8ee] p-3 ${
-                  errors.movie ? "ring-2 ring-rose-400" : ""
-                }`}
-              >
-                <div className="flex flex-col">
-                  {movies.map((movie) => {
-                    const isSelected = selectedOption === movie.title;
-
-                    return (
-                      <label
-                        key={movie.title}
-                        className={`flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 ${
-                          isSelected ? "bg-white/70" : "hover:bg-white/40"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="option"
-                          value={movie.title}
-                          checked={isSelected}
-                          onChange={handleChange}
-                          className="mt-1 h-4 w-4 accent-rose-700"
-                        />
-                        <span className="min-w-0">
-                          <span className="block font-medium leading-snug">
-                            {movie.title}
-                          </span>
-                          <span className="mt-0.5 block text-sm text-stone-600">
-                            ปี {movie.year} · ผู้กำกับ {movie.director}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-              {errors.movie && (
-                <p id="movie-error" className="mt-2 text-sm text-rose-600">
-                  {errors.movie}
-                </p>
-              )}
-            </fieldset>
-          </div>
-
-          <button
-            type="submit"
-            className="mt-6 w-full rounded-lg bg-rose-700 px-4 py-2.5 font-medium text-white transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
-          >
-            ส่งแบบสำรวจ
-          </button>
-        </form>
-
-        {submitted && (
-          <section className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-lg font-semibold text-emerald-950">
-              บันทึกคำตอบแล้ว
+        {submitted ? (
+          <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-semibold tracking-tight text-emerald-950">
+              สรุปแบบสำรวจ
             </h2>
-            <dl className="mt-3 space-y-2 text-sm text-emerald-950">
-              <div className="flex gap-2">
-                <dt className="w-24 shrink-0 text-emerald-800">ชื่อ</dt>
+            <p className="mt-1 text-sm text-stone-600">
+              ข้อมูลที่คุณส่งถูกบันทึกแล้ว
+            </p>
+            <dl className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
+              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
+                <dt className="text-sm text-stone-500">ชื่อ</dt>
                 <dd className="font-medium">{submitted.name}</dd>
               </div>
-              <div className="flex gap-2">
-                <dt className="w-24 shrink-0 text-emerald-800">อีเมล</dt>
+              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
+                <dt className="text-sm text-stone-500">อีเมล</dt>
                 <dd className="font-medium break-all">{submitted.email}</dd>
               </div>
-              <div className="flex gap-2">
-                <dt className="w-24 shrink-0 text-emerald-800">ภาพยนตร์</dt>
+              <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
+                <dt className="text-sm text-stone-500">ภาพยนตร์ที่เลือก</dt>
                 <dd className="font-medium">
-                  {submitted.movie.title} ({submitted.movie.year}) ·{" "}
-                  {submitted.movie.director}
+                  {submitted.movie.title}
+                  <span className="mt-0.5 block text-sm font-normal text-stone-600">
+                    ปี {submitted.movie.year} · ผู้กำกับ {submitted.movie.director}
+                  </span>
                 </dd>
               </div>
+              {submitted.comment && (
+                <div className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
+                  <dt className="text-sm text-stone-500">ความคิดเห็น</dt>
+                  <dd className="font-medium whitespace-pre-wrap">
+                    {submitted.comment}
+                  </dd>
+                </div>
+              )}
             </dl>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-6 w-full rounded-lg bg-rose-700 px-4 py-2.5 font-medium text-white transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            >
+              เริ่มทำแบบสำรวจใหม่
+            </button>
           </section>
+        ) : (
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8"
+          >
+            <div className="flex flex-col gap-5">
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium">
+                  ชื่อ <span className="text-rose-600">*</span>
+                </span>
+                <input
+                  type="text"
+                  name="name"
+                  value={name}
+                  autoComplete="name"
+                  placeholder="เช่น พรชัย"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "name-error" : undefined}
+                  className={inputClass(errors.name)}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    clearError("name");
+                  }}
+                />
+                {errors.name && (
+                  <p id="name-error" className="mt-1.5 text-sm text-rose-600">
+                    {errors.name}
+                  </p>
+                )}
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium">
+                  อีเมล <span className="text-rose-600">*</span>
+                </span>
+                <input
+                  type="email"
+                  name="email"
+                  value={email}
+                  autoComplete="email"
+                  placeholder="name@email.com"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "email-error" : undefined}
+                  className={inputClass(errors.email)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    clearError("email");
+                  }}
+                />
+                {errors.email && (
+                  <p id="email-error" className="mt-1.5 text-sm text-rose-600">
+                    {errors.email}
+                  </p>
+                )}
+              </label>
+
+              <fieldset aria-describedby={errors.movie ? "movie-error" : undefined}>
+                <legend className="mb-2 text-sm font-medium">
+                  ภาพยนตร์ที่ชอบ <span className="text-rose-600">*</span>
+                </legend>
+                <div
+                  className={`rounded-xl bg-[#fde8ee] p-3 ${
+                    errors.movie ? "ring-2 ring-rose-400" : ""
+                  }`}
+                >
+                  <div className="flex flex-col">
+                    {movies.map((movie) => {
+                      const isSelected = selectedOption === movie.title;
+
+                      return (
+                        <label
+                          key={movie.title}
+                          className={`flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 ${
+                            isSelected ? "bg-white/70" : "hover:bg-white/40"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="option"
+                            value={movie.title}
+                            checked={isSelected}
+                            onChange={handleChange}
+                            className="mt-1 h-4 w-4 accent-rose-700"
+                          />
+                          <span className="min-w-0">
+                            <span className="block font-medium leading-snug">
+                              {movie.title}
+                            </span>
+                            <span className="mt-0.5 block text-sm text-stone-600">
+                              ปี {movie.year} · ผู้กำกับ {movie.director}
+                            </span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+                {errors.movie && (
+                  <p id="movie-error" className="mt-2 text-sm text-rose-600">
+                    {errors.movie}
+                  </p>
+                )}
+              </fieldset>
+
+              <label className="block">
+                <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium">
+                  ความคิดเห็น
+                  <span className="text-xs font-normal text-stone-500">ไม่จำเป็น</span>
+                </span>
+                <textarea
+                  name="comment"
+                  value={comment}
+                  rows={4}
+                  placeholder="เล่าว่าทำไมถึงชอบเรื่องนี้"
+                  className={inputClass(false)}
+                  onChange={(event) => setComment(event.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="submit"
+                className="w-full rounded-lg bg-rose-700 px-4 py-2.5 font-medium text-white transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 sm:flex-1"
+              >
+                ส่งแบบสำรวจ
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="w-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 font-medium text-stone-700 transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-400 sm:w-auto"
+              >
+                รีเซ็ต
+              </button>
+            </div>
+          </form>
         )}
       </main>
     </div>
